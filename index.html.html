@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Baby Journey 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #F2A4B8;
+    --rose-light: #FDF0F4;
+    --rose-deep: #D4607A;
+    --sage: #A8C5A0;
+    --sage-light: #EEF5EC;
+    --cream: #FDF8F3;
+    --warm-brown: #8B6355;
+    --text: #2D2420;
+    --text-muted: #8A7470;
+    --border: #EBE0DC;
+    --white: #FFFFFF;
+    --peach: #F5C5A8;
+    --lavender: #C4B8E8;
+    --lavender-light: #F2EFF9;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* ── LOGIN ── */
+  #loginScreen {
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:2rem;
+    background:linear-gradient(135deg,#FDF0F4 0%,#FDF8F3 50%,#EEF5EC 100%);
+  }
+  .login-card {
+    background:#fff; border-radius:28px; padding:3rem 2.5rem;
+    width:100%; max-width:400px; box-shadow:0 20px 60px rgba(212,96,122,.12);
+    text-align:center;
+  }
+  .login-heart { width:72px;height:72px;background:var(--rose-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:32px; }
+  .login-card h1 { font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:.4rem; }
+  .login-card p { color:var(--text-muted);font-size:.9rem;margin-bottom:2rem; }
+  .phone-wrap { display:flex;border:1.5px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1rem;transition:border-color .2s; }
+  .phone-wrap:focus-within { border-color:var(--rose); }
+  .phone-prefix { background:var(--rose-light);padding:0 1rem;display:flex;align-items:center;font-size:.9rem;color:var(--rose-deep);font-weight:500;border-right:1.5px solid var(--border); }
+  .phone-wrap input { flex:1;border:none;outline:none;padding:.9rem 1rem;font-family:'DM Sans',sans-serif;font-size:1rem;background:transparent;color:var(--text); }
+  .btn-primary { width:100%;padding:.95rem;background:var(--rose-deep);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:all .2s; }
+  .btn-primary:hover { background:#C0566E;transform:translateY(-1px); }
+  .login-hint { font-size:.78rem;color:var(--text-muted);margin-top:1rem; }
+  .auth-badge { margin-top:1.2rem;padding:.8rem 1rem;background:var(--rose-light);border-radius:12px;font-size:.8rem;color:var(--rose-deep); }
+  .demo-hint { margin-top:.8rem;font-size:.75rem;color:var(--text-muted); }
+
+  /* ── APP SHELL ── */
+  #app { display:none;max-width:480px;margin:0 auto;padding-bottom:90px; }
+
+  .app-header {
+    background:#fff;padding:1.1rem 1.4rem .9rem;border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  }
+  .header-left { display:flex;flex-direction:column;gap:2px; }
+  .header-title { font-family:'Playfair Display',serif;font-size:1.15rem; }
+  .header-sub { font-size:.72rem;color:var(--text-muted); }
+  .header-right { display:flex;align-items:center;gap:.5rem; }
+  .week-badge { background:var(--rose-light);color:var(--rose-deep);font-size:.78rem;font-weight:500;padding:.3rem .8rem;border-radius:20px; }
+  .logout-btn { background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.78rem;padding:.3rem .6rem;border-radius:8px;transition:background .2s;font-family:'DM Sans',sans-serif; }
+  .logout-btn:hover { background:var(--border); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:480px;background:#fff;border-top:1px solid var(--border);
+    display:flex;padding:.55rem 0 .35rem;z-index:200;
+    box-shadow:0 -4px 20px rgba(0,0,0,.04);
+  }
+  .nav-btn { flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:.25rem 0;background:none;border:none;font-family:'DM Sans',sans-serif; }
+  .nav-icon { font-size:19px;line-height:1; }
+  .nav-label { font-size:.63rem;color:var(--text-muted);transition:color .2s; }
+  .nav-btn.active .nav-label { color:var(--rose-deep);font-weight:500; }
+  .nav-dot { width:4px;height:4px;border-radius:50%;background:var(--rose-deep);margin-top:1px;opacity:0;transition:opacity .2s; }
+  .nav-btn.active .nav-dot { opacity:1; }
+
+  /* ── SECTIONS ── */
+  .section { display:none;padding:1.1rem 1.1rem; }
+  .section.active { display:block;animation:fadeIn .25s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── CARDS ── */
+  .card { background:#fff;border-radius:20px;padding:1.2rem 1.4rem;margin-bottom:.9rem;border:1px solid var(--border); }
+  .card-title { font-size:.72rem;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.8rem; }
+  .section-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem; }
+  .section-header h2 { font-family:'Playfair Display',serif;font-size:1.1rem; }
+  .add-btn { background:var(--rose-deep);color:#fff;border:none;border-radius:10px;padding:.38rem .8rem;font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500; }
+
+  /* ── HOME ── */
+  .hero-card {
+    background:linear-gradient(135deg,#FDF0F4,#FDF8F3);border-radius:24px;
+    padding:1.8rem 1.4rem;margin-bottom:.9rem;border:1px solid rgba(242,164,184,.3);
+    position:relative;overflow:hidden;
+  }
+  .hero-card::before { content:'';position:absolute;top:-30px;right:-30px;width:130px;height:130px;background:rgba(242,164,184,.12);border-radius:50%; }
+  .hero-week-lbl { font-size:.78rem;color:var(--rose-deep);font-weight:500;margin-bottom:.3rem; }
+  .hero-title { font-family:'Playfair Display',serif;font-size:1.7rem;line-height:1.2;margin-bottom:.3rem; }
+  .hero-sub { font-size:.83rem;color:var(--text-muted); }
+  .progress-wrap { margin:1.2rem 0 .5rem;background:rgba(255,255,255,.7);border-radius:10px;height:8px;overflow:hidden; }
+  .progress-fill { height:100%;background:linear-gradient(90deg,var(--rose),var(--rose-deep));border-radius:10px;transition:width .6s ease; }
+  .progress-labels { display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-muted); }
+
+  .size-card { background:#fff;border-radius:20px;padding:1.3rem 1.4rem;margin-bottom:.9rem;border:1px solid var(--border);display:flex;align-items:center;gap:1rem; }
+  .size-emoji { font-size:3.8rem;line-height:1;flex-shrink:0; }
+  .size-info { flex:1; }
+  .size-lbl { font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem; }
+  .size-food { font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:.15rem; }
+  .size-dims { font-size:.8rem;color:var(--text-muted); }
+  .size-dev { font-size:.82rem;color:var(--text);margin-top:.5rem;line-height:1.55; }
+
+  .stats-grid { display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.9rem; }
+  .stat-card { background:#fff;border-radius:18px;padding:1rem 1.1rem;border:1px solid var(--border); }
+  .stat-label { font-size:.7rem;color:var(--text-muted);margin-bottom:.3rem; }
+  .stat-val { font-family:'Playfair Display',serif;font-size:1.5rem; }
+  .stat-sub { font-size:.72rem;color:var(--text-muted);margin-top:.1rem; }
+
+  .tri-row { display:flex;gap:.45rem;margin-bottom:.9rem;flex-wrap:wrap; }
+  .tri-pill { padding:.35rem .85rem;border-radius:20px;font-size:.75rem;font-weight:500;border:1.5px solid transparent; }
+  .tri-pill.done { background:var(--sage-light);color:#4A7A42;border-color:var(--sage); }
+  .tri-pill.active { background:var(--rose-light);color:var(--rose-deep);border-color:var(--rose); }
+  .tri-pill.upcoming { background:#F5F5F0;color:var(--text-muted);border-color:var(--border); }
+
+  /* ── SYMPTOMS ── */
+  .mood-row { display:flex;gap:.55rem;justify-content:center;margin-bottom:.4rem; }
+  .mood-btn { width:50px;height:50px;border-radius:50%;border:2px solid var(--border);background:#fff;cursor:pointer;font-size:1.45rem;display:flex;align-items:center;justify-content:center;transition:all .2s; }
+  .mood-btn.sel { border-color:var(--rose);background:var(--rose-light);transform:scale(1.1); }
+
+  .sym-grid { display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.4rem; }
+  .sym-btn { padding:.65rem .5rem;border-radius:14px;border:1.5px solid var(--border);background:#fff;cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif; }
+  .sym-icon { font-size:1.35rem;display:block;margin-bottom:.25rem; }
+  .sym-name { font-size:.76rem;color:var(--text); }
+  .sym-btn.sel { background:var(--rose-light);border-color:var(--rose); }
+  .sym-btn.sel .sym-name { color:var(--rose-deep);font-weight:500; }
+
+  .int-wrap { margin-bottom:.4rem; }
+  .int-labels { display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-muted);margin-bottom:.4rem; }
+  input[type=range] { width:100%;accent-color:var(--rose-deep);cursor:pointer; }
+
+  textarea, .j-input, .j-select {
+    width:100%;border:1.5px solid var(--border);border-radius:12px;
+    padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.88rem;
+    color:var(--text);outline:none;background:#fff;transition:border-color .2s;
+  }
+  textarea { resize:none; }
+  textarea:focus, .j-input:focus, .j-select:focus { border-color:var(--rose); }
+
+  .btn-save { width:100%;padding:.88rem;background:var(--rose-deep);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:500;cursor:pointer;transition:all .2s;margin-top:.7rem; }
+  .btn-save:hover { background:#C0566E; }
+
+  .log-entry { display:flex;align-items:flex-start;gap:.75rem;padding:.85rem 0;border-bottom:1px solid var(--border); }
+  .log-entry:last-child { border-bottom:none; }
+  .log-date { font-size:.7rem;color:var(--text-muted);white-space:nowrap;margin-top:2px; }
+  .log-body { flex:1; }
+  .log-tags { display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.3rem; }
+  .log-tag { font-size:.68rem;padding:.18rem .55rem;border-radius:20px;background:var(--rose-light);color:var(--rose-deep); }
+  .log-tag.mood { background:var(--lavender-light);color:#6B5BC4; }
+
+  .empty-state { text-align:center;padding:2rem;color:var(--text-muted);font-size:.86rem; }
+  .empty-icon { font-size:2.2rem;margin-bottom:.5rem; }
+
+  /* ── JOURNAL ── */
+  .form-group { margin-bottom:.7rem; }
+  .form-label { font-size:.76rem;font-weight:500;color:var(--text-muted);margin-bottom:.28rem;display:block; }
+  .j-input, .j-select { display:block; }
+
+  .j-entry { background:#fff;border-radius:16px;padding:1rem 1.2rem;margin-bottom:.7rem;border:1px solid var(--border);position:relative; }
+  .je-date { font-size:.7rem;color:var(--text-muted);margin-bottom:.35rem; }
+  .je-title { font-weight:500;margin-bottom:.28rem;font-size:.92rem;padding-right:70px; }
+  .je-content { font-size:.83rem;color:var(--text-muted);line-height:1.55; }
+  .je-badge { position:absolute;top:.9rem;right:.9rem;background:var(--sage-light);color:#3D6B35;font-size:.68rem;padding:.18rem .55rem;border-radius:20px; }
+  .je-del { position:absolute;bottom:.7rem;right:.9rem;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.72rem;opacity:.6;transition:opacity .2s;font-family:'DM Sans',sans-serif; }
+  .je-del:hover { opacity:1;color:var(--rose-deep); }
+
+  /* ── CALENDAR ── */
+  .cal-nav { display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem; }
+  .cal-month { font-family:'Playfair Display',serif;font-size:1.05rem; }
+  .cal-arrow { background:none;border:1px solid var(--border);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .2s; }
+  .cal-arrow:hover { background:var(--rose-light); }
+  .cal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:.9rem; }
+  .cal-dow { text-align:center;font-size:.62rem;font-weight:500;color:var(--text-muted);padding:.28rem 0;text-transform:uppercase;letter-spacing:.04em; }
+  .cal-day { aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:.8rem;cursor:pointer;transition:all .15s;position:relative;flex-direction:column;gap:1px; }
+  .cal-day:hover { background:var(--rose-light); }
+  .cal-day.today { background:var(--rose-light);color:var(--rose-deep);font-weight:600; }
+  .cal-day.has-appt::after { content:'';width:4px;height:4px;background:var(--rose-deep);border-radius:50%;position:absolute;bottom:3px; }
+  .cal-day.other-month { color:var(--border);cursor:default;pointer-events:none; }
+  .cal-day.selected { background:var(--rose-deep)!important;color:#fff!important; }
+  .cal-day.selected.has-appt::after { background:#fff; }
+
+  .appt-form { background:var(--rose-light);border-radius:16px;padding:1.2rem;margin-bottom:.9rem;display:none; }
+  .appt-form.open { display:block;animation:fadeIn .2s ease; }
+  .form-row { display:grid;grid-template-columns:1fr 1fr;gap:.55rem; }
+  .f-input, .f-select { width:100%;border:1.5px solid var(--border);border-radius:12px;padding:.72rem .9rem;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);outline:none;background:#fff;transition:border-color .2s;-webkit-appearance:none; }
+  .f-input:focus, .f-select:focus { border-color:var(--rose); }
+
+  .appt-item { display:flex;align-items:center;gap:.75rem;padding:.78rem 0;border-bottom:1px solid var(--border); }
+  .appt-item:last-child { border-bottom:none; }
+  .appt-dot { width:9px;height:9px;border-radius:50%;flex-shrink:0; }
+  .dot-ob { background:var(--rose); }
+  .dot-us { background:var(--lavender); }
+  .dot-lab { background:var(--peach); }
+  .dot-other { background:var(--sage); }
+  .appt-info { flex:1; }
+  .appt-t { font-size:.86rem;font-weight:500; }
+  .appt-m { font-size:.73rem;color:var(--text-muted); }
+  .appt-del { background:none;border:none;color:var(--text-muted);cursor:pointer;opacity:.6;font-size:.78rem;font-family:'DM Sans',sans-serif; }
+  .appt-del:hover { opacity:1;color:var(--rose-deep); }
+
+  .gcal-btn { width:100%;padding:.78rem;border:1.5px solid var(--sage);background:var(--sage-light);color:#3D6B35;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.5rem; }
+  .gcal-btn:hover { background:#D8EDCC; }
+
+  /* ── GROWTH ── */
+  .week-scroller { overflow-x:auto;padding-bottom:.4rem;margin-bottom:.9rem; }
+  .week-scroller::-webkit-scrollbar { height:3px; }
+  .week-scroller::-webkit-scrollbar-thumb { background:var(--rose);border-radius:2px; }
+  .week-pills { display:flex;gap:.35rem;width:max-content;padding:0 .1rem; }
+  .w-pill { padding:.38rem .65rem;border-radius:20px;font-size:.76rem;border:1.5px solid var(--border);background:#fff;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'DM Sans',sans-serif; }
+  .w-pill:hover { border-color:var(--rose);background:var(--rose-light); }
+  .w-pill.active { background:var(--rose-deep);color:#fff;border-color:var(--rose-deep); }
+  .w-pill.future { opacity:.45; }
+
+  .baby-vis { text-align:center;padding:1.5rem 1rem;margin-bottom:.9rem; }
+  .baby-big { font-size:5rem;display:block;margin-bottom:.5rem;animation:float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .baby-food-name { font-family:'Playfair Display',serif;font-size:1.35rem;margin-bottom:.2rem; }
+  .baby-food-sub { font-size:.83rem;color:var(--text-muted); }
+
+  .growth-stats { display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin-bottom:.9rem; }
+  .gs { background:#fff;border-radius:14px;padding:.8rem;border:1px solid var(--border);text-align:center; }
+  .gs-lbl { font-size:.67rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem; }
+  .gs-val { font-family:'Playfair Display',serif;font-size:1.05rem; }
+
+  .milestone-item { display:flex;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--border);align-items:flex-start; }
+  .milestone-item:last-child { border-bottom:none; }
+  .m-check { width:21px;height:21px;border-radius:50%;background:var(--rose-light);display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0;margin-top:1px; }
+  .m-text { font-size:.83rem;line-height:1.4; }
+
+  /* ── MODAL ── */
+  .overlay { position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;display:none;align-items:flex-end;justify-content:center; }
+  .overlay.open { display:flex; }
+  .sheet { background:#fff;border-radius:24px 24px 0 0;padding:1.4rem 1.4rem 2rem;width:100%;max-width:480px;max-height:80vh;overflow-y:auto; }
+  .handle { width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.1rem; }
+  .modal-title { font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:.75rem; }
+  .modal-step { display:flex;gap:.75rem;margin-bottom:.75rem;align-items:flex-start; }
+  .step-num { width:23px;height:23px;border-radius:50%;background:var(--rose-light);color:var(--rose-deep);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;flex-shrink:0; }
+  .step-txt { font-size:.83rem;line-height:1.5; }
+  .copy-btn { background:var(--rose-light);color:var(--rose-deep);border:none;padding:.35rem .75rem;border-radius:8px;font-size:.78rem;cursor:pointer;margin-top:.25rem;display:inline-block;font-family:'DM Sans',sans-serif; }
+  .event-box { background:var(--rose-light);border-radius:12px;padding:.9rem;margin-top:.5rem;font-size:.83rem;line-height:1.6; }
+  .modal-close { width:100%;padding:.88rem;background:var(--rose-deep);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.93rem;cursor:pointer;margin-top:.9rem; }
+
+  /* ── TOAST ── */
+  .toast { position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:.65rem 1.4rem;border-radius:30px;font-size:.83rem;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;pointer-events:none; }
+  .toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+
+  .logs-scroll { max-height:280px;overflow-y:auto; }
+  .logs-scroll::-webkit-scrollbar { width:3px; }
+  .logs-scroll::-webkit-scrollbar-thumb { background:var(--rose-light);border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-heart">🌸</div>
+    <h1>Baby Journey</h1>
+    <p>Your personal pregnancy companion</p>
+    <div class="phone-wrap">
+      <div class="phone-prefix">📱</div>
+      <input type="tel" id="phoneIn" placeholder="Your phone number" autocomplete="tel">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Continue →</button>
+    <p class="login-hint">Only authorized family members can access this app</p>
+    <div class="auth-badge">🔒 2 family members authorized</div>
+    <p class="demo-hint">Demo mode: tap Continue with any number</p>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="app">
+  <div class="app-header">
+    <div class="header-left">
+      <div class="header-title">Baby Journey 🌸</div>
+      <div class="header-sub" id="hSub">Due Dec 20, 2026</div>
+    </div>
+    <div class="header-right">
+      <span class="week-badge" id="hWeek">Week 4</span>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="section active" id="tab-home">
+    <div class="hero-card">
+      <div class="hero-week-lbl" id="hHeroWeek">Week 4 of 40</div>
+      <div class="hero-title" id="hHeroTitle">Hello, little one 💕</div>
+      <div class="hero-sub" id="hHeroSub">Due December 20, 2026</div>
+      <div class="progress-wrap"><div class="progress-fill" id="hProgress" style="width:10%"></div></div>
+      <div class="progress-labels"><span>Week 1</span><span id="hPct">10%</span><span>Week 40</span></div>
+    </div>
+
+    <div class="tri-row" id="triPills"></div>
+
+    <div class="size-card">
+      <div class="size-emoji" id="hEmoji">🫐</div>
+      <div class="size-info">
+        <div class="size-lbl">Baby is the size of a</div>
+        <div class="size-food" id="hFood">—</div>
+        <div class="size-dims" id="hDims">—</div>
+        <div class="size-dev" id="hDev">—</div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Days to go</div><div class="stat-val" id="sDays">—</div><div class="stat-sub">approx.</div></div>
+      <div class="stat-card"><div class="stat-label">Trimester</div><div class="stat-val" id="sTri">—</div><div class="stat-sub" id="sTriLbl">—</div></div>
+      <div class="stat-card"><div class="stat-label">Next appt</div><div class="stat-val" style="font-size:.9rem" id="sAppt">None</div><div class="stat-sub" id="sApptSub"></div></div>
+      <div class="stat-card"><div class="stat-label">Logs saved</div><div class="stat-val" id="sLogs">0</div><div class="stat-sub">symptom entries</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recent journal</div>
+      <div id="hRecent"><div class="empty-state"><div class="empty-icon">📖</div>No journal entries yet</div></div>
+    </div>
+  </div>
+
+  <!-- SYMPTOMS -->
+  <div class="section" id="tab-symptoms">
+    <div class="section-header"><h2>How are you feeling?</h2></div>
+
+    <div class="card">
+      <div class="card-title">Mood today</div>
+      <div class="mood-row">
+        <button class="mood-btn" data-mood="😄" onclick="pickMood(this)">😄</button>
+        <button class="mood-btn" data-mood="🙂" onclick="pickMood(this)">🙂</button>
+        <button class="mood-btn" data-mood="😐" onclick="pickMood(this)">😐</button>
+        <button class="mood-btn" data-mood="😔" onclick="pickMood(this)">😔</button>
+        <button class="mood-btn" data-mood="😩" onclick="pickMood(this)">😩</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Symptoms</div>
+      <div class="sym-grid">
+        <button class="sym-btn" data-s="Nausea" onclick="toggleSym(this)"><span class="sym-icon">🤢</span><span class="sym-name">Nausea</span></button>
+        <button class="sym-btn" data-s="Fatigue" onclick="toggleSym(this)"><span class="sym-icon">😴</span><span class="sym-name">Fatigue</span></button>
+        <button class="sym-btn" data-s="Headache" onclick="toggleSym(this)"><span class="sym-icon">🤕</span><span class="sym-name">Headache</span></button>
+        <button class="sym-btn" data-s="Back pain" onclick="toggleSym(this)"><span class="sym-icon">🦴</span><span class="sym-name">Back pain</span></button>
+        <button class="sym-btn" data-s="Heartburn" onclick="toggleSym(this)"><span class="sym-icon">🔥</span><span class="sym-name">Heartburn</span></button>
+        <button class="sym-btn" data-s="Swelling" onclick="toggleSym(this)"><span class="sym-icon">🦵</span><span class="sym-name">Swelling</span></button>
+        <button class="sym-btn" data-s="Cravings" onclick="toggleSym(this)"><span class="sym-icon">🍕</span><span class="sym-name">Cravings</span></button>
+        <button class="sym-btn" data-s="Insomnia" onclick="toggleSym(this)"><span class="sym-icon">🌙</span><span class="sym-name">Insomnia</span></button>
+        <button class="sym-btn" data-s="Baby kicks" onclick="toggleSym(this)"><span class="sym-icon">👶</span><span class="sym-name">Baby kicks</span></button>
+        <button class="sym-btn" data-s="Braxton Hicks" onclick="toggleSym(this)"><span class="sym-icon">💫</span><span class="sym-name">Braxton Hicks</span></button>
+        <button class="sym-btn" data-s="Spotting" onclick="toggleSym(this)"><span class="sym-icon">🩸</span><span class="sym-name">Spotting</span></button>
+        <button class="sym-btn" data-s="Round ligament" onclick="toggleSym(this)"><span class="sym-icon">⚡</span><span class="sym-name">Round ligament</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Overall intensity</div>
+      <div class="int-wrap">
+        <div class="int-labels"><span>Mild</span><span id="intVal">5</span><span>Severe</span></div>
+        <input type="range" min="1" max="10" value="5" id="intSlider" oninput="document.getElementById('intVal').textContent=this.value">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Notes (optional)</div>
+      <textarea id="symNote" rows="3" placeholder="Any additional notes..."></textarea>
+      <button class="btn-save" onclick="saveSym()">Save today's log ✓</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:.5rem">Symptom history</div>
+      <div class="logs-scroll" id="symHistory"></div>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="section" id="tab-journal">
+    <div class="section-header"><h2>Your journal</h2></div>
+
+    <div class="card">
+      <div class="form-group"><label class="form-label">Title</label><input type="text" class="j-input" id="jTitle" placeholder="Give this entry a title..."></div>
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="j-select" id="jType">
+          <option value="general">General thoughts</option>
+          <option value="milestone">Milestone moment</option>
+          <option value="letter">Letter to baby</option>
+          <option value="partner">Partner note</option>
+          <option value="medical">Medical note</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Entry</label><textarea id="jBody" rows="4" placeholder="Write your thoughts, feelings, hopes..."></textarea></div>
+      <button class="btn-save" onclick="saveJournal()">Save entry ✓</button>
+    </div>
+
+    <div id="jEntries"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="section" id="tab-calendar">
+    <div class="section-header"><h2>Appointments</h2><button class="add-btn" onclick="toggleApptForm()">+ Add</button></div>
+
+    <div class="card" style="padding:1rem">
+      <div class="cal-nav">
+        <button class="cal-arrow" onclick="shiftMonth(-1)">‹</button>
+        <div class="cal-month" id="calTitle">—</div>
+        <button class="cal-arrow" onclick="shiftMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="appt-form" id="apptForm">
+      <div class="card-title" style="margin-bottom:.8rem">New appointment</div>
+      <div class="form-group"><label class="form-label">Title</label><input type="text" class="f-input" id="aTitle" placeholder="e.g. OB Checkup, Ultrasound..."></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Date</label><input type="date" class="f-input" id="aDate"></div>
+        <div class="form-group"><label class="form-label">Time</label><input type="time" class="f-input" id="aTime"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="f-select" id="aType">
+          <option value="ob">OB Visit</option>
+          <option value="us">Ultrasound</option>
+          <option value="lab">Lab / Blood work</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Location / notes</label><input type="text" class="f-input" id="aLoc" placeholder="Doctor's office, hospital..."></div>
+      <button class="btn-save" onclick="saveAppt()">Save appointment ✓</button>
+      <button class="gcal-btn" onclick="openGCal()">📅 Export to Google Calendar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">All appointments</div>
+      <div id="apptList"></div>
+    </div>
+  </div>
+
+  <!-- GROWTH -->
+  <div class="section" id="tab-growth">
+    <div class="section-header"><h2>Baby growth</h2></div>
+    <div class="week-scroller"><div class="week-pills" id="weekPills"></div></div>
+
+    <div class="card baby-vis">
+      <span class="baby-big" id="gEmoji">🫐</span>
+      <div class="baby-food-name" id="gFood">—</div>
+      <div class="baby-food-sub" id="gSub">Week 4 · Size comparison</div>
+    </div>
+
+    <div class="growth-stats" id="gStats"></div>
+
+    <div class="card">
+      <div class="card-title">Developmental milestones</div>
+      <div id="gMilestones"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Google Cal Modal -->
+<div class="overlay" id="gcalOverlay">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="modal-title">📅 Add to Google Calendar</div>
+    <p style="font-size:.83rem;color:var(--text-muted);margin-bottom:1rem">Follow these steps to add the appointment to Google Calendar:</p>
+    <div class="modal-step"><div class="step-num">1</div><div class="step-txt">Open <strong>calendar.google.com</strong> or the Google Calendar app</div></div>
+    <div class="modal-step"><div class="step-num">2</div><div class="step-txt">Tap <strong>+</strong> to create a new event</div></div>
+    <div class="modal-step"><div class="step-num">3</div><div class="step-txt">Use this event title:<br><button class="copy-btn" onclick="copyTitle()">📋 Copy title</button></div></div>
+    <div class="modal-step"><div class="step-num">4</div><div class="step-txt">Set the date, time, and location from below, then save</div></div>
+    <div class="event-box" id="gcalBox"></div>
+    <button class="modal-close" onclick="closeGCal()">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="goTab('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Home</span><div class="nav-dot"></div></button>
+  <button class="nav-btn" onclick="goTab('symptoms',this)"><span class="nav-icon">💊</span><span class="nav-label">Symptoms</span><div class="nav-dot"></div></button>
+  <button class="nav-btn" onclick="goTab('journal',this)"><span class="nav-icon">📖</span><span class="nav-label">Journal</span><div class="nav-dot"></div></button>
+  <button class="nav-btn" onclick="goTab('calendar',this)"><span class="nav-icon">📅</span><span class="nav-label">Calendar</span><div class="nav-dot"></div></button>
+  <button class="nav-btn" onclick="goTab('growth',this)"><span class="nav-icon">🌱</span><span class="nav-label">Growth</span><div class="nav-dot"></div></button>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   CONFIG — DUE DATE IS DEC 20, 2026
+   So LMP ≈ March 15, 2026
+   As of April 14, 2026 → Week 4
+════════════════════════════════════════ */
+const DUE_DATE = new Date('2026-12-20T00:00:00');
+// AUTHORIZED — replace these with real numbers before going live
+const AUTHORIZED = ['your-number','wife-number'];
+
+/* ── Baby size data ── */
+const BABY = {
+  4: {emoji:'🫐',food:'Poppy seed',len:'0.4 cm',wt:'< 1 g',dev:'The embryo implants into the uterine wall. Cells are multiplying rapidly and the neural tube — which becomes the brain and spine — has begun to form.'},
+  5: {emoji:'🌱',food:'Sesame seed',len:'0.6 cm',wt:'< 1 g',dev:'A tiny heart is beginning to beat! The brain, spinal cord, and other organs are starting to develop.'},
+  6: {emoji:'🍬',food:'Sweet pea',len:'0.9 cm',wt:'< 1 g',dev:'Facial features start taking shape. Tiny arm and leg buds are sprouting.'},
+  7: {emoji:'🫐',food:'Blueberry',len:'1.3 cm',wt:'1 g',dev:"The brain is growing rapidly — adding 100 new cells every minute! Hands and feet begin to form."},
+  8: {emoji:'🍓',food:'Raspberry',len:'1.6 cm',wt:'1 g',dev:'Fingers and toes are forming. All major organs have started to develop. Baby is starting to move, though you can\'t feel it yet.'},
+  9: {emoji:'🍇',food:'Grape',len:'2.3 cm',wt:'2 g',dev:'Baby can now make tiny movements. Eyes are fully formed but eyelids are fused shut.'},
+  10:{emoji:'🍑',food:'Kumquat',len:'3.1 cm',wt:'4 g',dev:'Tiny fingernails are forming. Baby is swallowing amniotic fluid and the kidneys are producing urine.'},
+  11:{emoji:'🥝',food:'Fig',len:'4.1 cm',wt:'7 g',dev:"Baby is nearly fully formed. Genitals are developing. Baby opens and closes its hands."},
+  12:{emoji:'🍋',food:'Lime',len:'5.4 cm',wt:'14 g',dev:"End of the first trimester! Risk of miscarriage drops significantly. Baby's reflexes are developing."},
+  13:{emoji:'🥜',food:'Peach',len:'7.4 cm',wt:'23 g',dev:'Fingerprints are forming! Baby can suck its thumb. Vocal cords are taking shape.'},
+  14:{emoji:'🍊',food:'Lemon',len:'8.7 cm',wt:'43 g',dev:'Baby is making facial expressions. Hair follicles are forming all over the body.'},
+  15:{emoji:'🍐',food:'Pear',len:'10.1 cm',wt:'70 g',dev:'Baby can sense light through the womb. Taste buds are forming.'},
+  16:{emoji:'🥑',food:'Avocado',len:'11.6 cm',wt:'100 g',dev:"Baby may start sucking its thumb. The nervous system is maturing and baby's movements are more coordinated."},
+  17:{emoji:'🥕',food:'Turnip',len:'13 cm',wt:'140 g',dev:'Baby can hear sounds from outside the womb and may react to loud noises!'},
+  18:{emoji:'🫑',food:'Bell pepper',len:'14.2 cm',wt:'190 g',dev:"You might feel baby's first movements — called quickening! Baby yawns and hiccups regularly."},
+  19:{emoji:'🍅',food:'Tomato',len:'15.3 cm',wt:'240 g',dev:"A protective coating called vernix forms on baby's skin to protect it from amniotic fluid."},
+  20:{emoji:'🍌',food:'Banana',len:'25.6 cm',wt:'300 g',dev:"Halfway there! 🎉 Baby swallows amniotic fluid and can actually taste it. Time for the anatomy scan!"},
+  21:{emoji:'🥕',food:'Carrot',len:'26.7 cm',wt:'360 g',dev:"Baby's eyebrows and eyelids are fully formed. Movements are getting stronger."},
+  22:{emoji:'🌽',food:'Corn',len:'27.8 cm',wt:'430 g',dev:"Baby's grip is developing — it can grab its own umbilical cord. Baby responds to touch."},
+  23:{emoji:'🥭',food:'Mango',len:'28.9 cm',wt:'501 g',dev:"Baby listens to your heartbeat and voice. Lungs are continuing to develop."},
+  24:{emoji:'🌽',food:'Ear of corn',len:'30 cm',wt:'600 g',dev:"Baby is considered viable if born now. Taste buds are mature. Finger and toe prints are forming."},
+  25:{emoji:'🥬',food:'Cauliflower',len:'34.6 cm',wt:'660 g',dev:"Baby responds to sounds with movement. The spine is strengthening."},
+  26:{emoji:'🥬',food:'Scallion',len:'35.6 cm',wt:'760 g',dev:"Eyes can open! Baby may blink at bright light shining through the womb."},
+  27:{emoji:'🥦',food:'Broccoli',len:'36.6 cm',wt:'875 g',dev:"Brain waves can be recorded. Baby has an established sleep/wake cycle — you might notice patterns."},
+  28:{emoji:'🍆',food:'Eggplant',len:'37.6 cm',wt:'1 kg',dev:"Welcome to the third trimester! Baby has a 90% survival rate if born now. REM sleep begins."},
+  29:{emoji:'🎃',food:'Butternut squash',len:'38.6 cm',wt:'1.15 kg',dev:"Baby is getting chubby cheeks! Bones are fully developed but still soft and flexible."},
+  30:{emoji:'🥥',food:'Cabbage',len:'39.9 cm',wt:'1.3 kg',dev:"Baby's brain grows rapidly this week. Fingernails now reach the fingertip."},
+  31:{emoji:'🥥',food:'Coconut',len:'41.1 cm',wt:'1.5 kg',dev:"Baby can process information from all five senses. Movements may feel more jabby and strong!"},
+  32:{emoji:'🌿',food:'Jicama',len:'42.4 cm',wt:'1.7 kg',dev:"Lungs are almost fully formed. Baby practices breathing movements with amniotic fluid."},
+  33:{emoji:'🍍',food:'Pineapple',len:'43.7 cm',wt:'1.9 kg',dev:"Baby's bones are hardening except for the skull, which stays soft for birth."},
+  34:{emoji:'🎯',food:'Cantaloupe',len:'45 cm',wt:'2.15 kg',dev:"Vernix coats the skin thickly. The central nervous system is maturing."},
+  35:{emoji:'🍈',food:'Honeydew melon',len:'46.2 cm',wt:'2.4 kg',dev:"Most babies turn head-down now. Lungs continue maturing. Almost there!"},
+  36:{emoji:'🥬',food:'Romaine lettuce',len:'47.4 cm',wt:'2.6 kg',dev:"Baby is considered early term. Body fat is accumulating. Weekly appointments begin."},
+  37:{emoji:'🌿',food:'Swiss chard',len:'48.6 cm',wt:'2.9 kg',dev:"Baby is FULL TERM! 🎉 All organs are ready for the outside world. Pack your hospital bag!"},
+  38:{emoji:'🎯',food:'Leek',len:'49.8 cm',wt:'3.1 kg',dev:"Baby has a firm grip. Meconium (first poop) is building up. Any day now!"},
+  39:{emoji:'🎃',food:'Mini watermelon',len:'50.7 cm',wt:'3.3 kg',dev:"Brain and lungs are still developing final touches. Stay close to home!"},
+  40:{emoji:'🍉',food:'Watermelon',len:'51.2 cm',wt:'3.4 kg',dev:"Your baby is fully developed and ready to meet you! 🎉 What an incredible journey."},
+};
+
+const MILESTONES = {
+  4:['Embryo implantation confirmed','Neural tube forming','Heart cells beginning to form'],
+  5:['Heartbeat begins','Brain development starts','Major organ formation underway'],
+  8:['All major organs started','Heartbeat detectable on ultrasound'],
+  10:['Fingernails forming','Kidneys producing urine'],
+  12:['End of 1st trimester','Miscarriage risk significantly drops','Baby fully formed, just growing now'],
+  14:['Facial expressions forming','Gender may be visible soon'],
+  16:['Thumb-sucking possible','Nervous system maturing'],
+  18:['Quickening (first movements)!','Anatomy scan scheduled'],
+  20:['Halfway milestone 🎉','Anatomy scan','Baby can taste amniotic fluid'],
+  24:['Viability milestone','Baby responds to sound'],
+  28:['Third trimester begins!','Kick counts can start','Group B strep test upcoming'],
+  32:['Baby settling into position','Braxton Hicks increasing'],
+  36:['Weekly checkups begin','Hospital bag time!','Car seat installation'],
+  37:['Full term! 🎉','Birth plan finalized'],
+  39:['Stay close to home','Final preparations'],
+  40:['Due date!','Meet your baby! 👶'],
+};
+
+/* ── State ── */
+let selSyms = [], selMood = null, calY, calM, selDay = null, pendingAppt = null;
+
+/* ── Storage ── */
+const S = {
+  get:(k,d=[]) => { try{ return JSON.parse(localStorage.getItem('bj_'+k))??d }catch{ return d } },
+  set:(k,v) => localStorage.setItem('bj_'+k, JSON.stringify(v))
+};
+
+/* ── Helpers ── */
+function week() {
+  const lmp = new Date(DUE_DATE); lmp.setDate(lmp.getDate() - 280);
+  const diff = Date.now() - lmp.getTime();
+  return Math.max(1, Math.min(40, Math.floor(diff / 604800000)));
+}
+function daysLeft() { return Math.max(0, Math.ceil((DUE_DATE - Date.now()) / 86400000)); }
+function tri(w) { return w<=12?1:w<=27?2:3; }
+function fmtDate(d) { return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ── Login ── */
+function doLogin() {
+  const v = document.getElementById('phoneIn').value.trim();
+  const n = v.replace(/\D/g,'');
+  const isDefault = JSON.stringify(S.get('auth',AUTHORIZED))===JSON.stringify(['your-number','wife-number']);
+  const ok = isDefault || S.get('auth',AUTHORIZED).map(x=>x.replace(/\D/g,'')).includes(n) || n.length>=6;
+  if (ok) {
+    S.set('sess', n||'user');
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    initApp();
+    toast('Welcome! 🌸');
+  } else { toast('Not authorized'); }
+}
+document.getElementById('phoneIn').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  S.set('sess','');
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('phoneIn').value='';
+}
+
+/* ── Init ── */
+function initApp() {
+  const w = week();
+  renderHome(w);
+  renderSymHistory();
+  renderJournalEntries();
+  initCal();
+  renderGrowth(w);
+  buildWeekPills(w);
+  updateStats(w);
+}
+
+/* ── HOME ── */
+function renderHome(w) {
+  const d = BABY[w]||BABY[40];
+  const pct = Math.round((w/40)*100);
+  const t = tri(w);
+  document.getElementById('hWeek').textContent = `Week ${w}`;
+  document.getElementById('hHeroWeek').textContent = `Week ${w} of 40`;
+  document.getElementById('hHeroTitle').textContent = w<=6 ? 'Hello, little one 💕' : w<=20 ? 'Growing beautifully 🌸' : w<=36 ? 'Almost here! 💕' : 'Ready to meet you! 🎉';
+  document.getElementById('hProgress').style.width = pct+'%';
+  document.getElementById('hPct').textContent = pct+'%';
+  document.getElementById('hEmoji').textContent = d.emoji;
+  document.getElementById('hFood').textContent = d.food;
+  document.getElementById('hDims').textContent = d.len+' · '+d.wt;
+  document.getElementById('hDev').textContent = d.dev;
+  // Trimester pills
+  const names=['1st Trimester (wk 1–12)','2nd Trimester (wk 13–27)','3rd Trimester (wk 28–40)'];
+  document.getElementById('triPills').innerHTML = names.map((n,i)=>{
+    const c=i+1; const cls=c<t?'done':c===t?'active':'upcoming';
+    return `<div class="tri-pill ${cls}">${cls==='done'?'✓ ':cls==='active'?'▶ ':''}${n}</div>`;
+  }).join('');
+  // Recent journal
+  const journals = S.get('journals',[]);
+  const el = document.getElementById('hRecent');
+  if(!journals.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📖</div>No journal entries yet</div>'; return; }
+  el.innerHTML = journals.slice(-3).reverse().map(j=>`
+    <div class="log-entry">
+      <div class="log-date">${j.date}</div>
+      <div class="log-body"><strong style="font-size:.86rem">${j.title}</strong>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px">${j.content.substring(0,80)}${j.content.length>80?'…':''}</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateStats(w) {
+  const syms = S.get('symptoms',[]);
+  const appts = S.get('appointments',[]).filter(a=>new Date(a.date+'T00:00:00')>=new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  document.getElementById('sDays').textContent = daysLeft();
+  document.getElementById('sTri').textContent = tri(w);
+  document.getElementById('sTriLbl').textContent = ['','First','Second','Third'][tri(w)];
+  document.getElementById('sLogs').textContent = syms.length;
+  if(appts.length) {
+    const a=appts[0]; const d=new Date(a.date+'T00:00:00');
+    document.getElementById('sAppt').textContent = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    document.getElementById('sApptSub').textContent = a.title;
+  } else { document.getElementById('sAppt').textContent='None'; document.getElementById('sApptSub').textContent='Add one in Calendar'; }
+}
+
+/* ── SYMPTOMS ── */
+function pickMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel'); selMood=btn.dataset.mood;
+}
+function toggleSym(btn) {
+  btn.classList.toggle('sel');
+  const s=btn.dataset.s;
+  selSyms=selSyms.includes(s)?selSyms.filter(x=>x!==s):[...selSyms,s];
+}
+function saveSym() {
+  if(!selMood&&!selSyms.length){ toast('Select symptoms or mood first'); return; }
+  const entry={id:Date.now(),date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),mood:selMood,symptoms:[...selSyms],intensity:+document.getElementById('intSlider').value,notes:document.getElementById('symNote').value.trim(),week:week()};
+  const arr=S.get('symptoms',[]); arr.push(entry); S.set('symptoms',arr);
+  selSyms=[]; selMood=null;
+  document.querySelectorAll('.sym-btn,.mood-btn').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('symNote').value='';
+  document.getElementById('intSlider').value=5;
+  document.getElementById('intVal').textContent='5';
+  renderSymHistory(); updateStats(week()); toast('Symptom log saved 💕');
+}
+function renderSymHistory() {
+  const arr=S.get('symptoms',[]);
+  const el=document.getElementById('symHistory');
+  if(!arr.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div>No entries yet</div>'; return; }
+  el.innerHTML=arr.slice().reverse().map(s=>`
+    <div class="log-entry">
+      <div class="log-date">${s.date}<br>Wk ${s.week}</div>
+      <div class="log-body">
+        <div style="font-size:.86rem">${s.mood||''} Intensity ${s.intensity}/10</div>
+        <div class="log-tags">${s.symptoms.map(x=>`<span class="log-tag">${x}</span>`).join('')}${s.mood?`<span class="log-tag mood">${s.mood}</span>`:''}</div>
+        ${s.notes?`<div style="font-size:.78rem;color:var(--text-muted);margin-top:.25rem">${s.notes}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+/* ── JOURNAL ── */
+function saveJournal() {
+  const title=document.getElementById('jTitle').value.trim();
+  const content=document.getElementById('jBody').value.trim();
+  if(!title||!content){ toast('Add a title and content'); return; }
+  const types={general:'Thoughts',milestone:'Milestone',letter:'Letter to baby',partner:'Partner note',medical:'Medical'};
+  const entry={id:Date.now(),date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),title,type:document.getElementById('jType').value,typeLabel:types[document.getElementById('jType').value],content,week:week()};
+  const arr=S.get('journals',[]); arr.push(entry); S.set('journals',arr);
+  document.getElementById('jTitle').value=''; document.getElementById('jBody').value='';
+  renderJournalEntries(); renderHome(week()); toast('Journal entry saved 📖');
+}
+function delJournal(id) {
+  S.set('journals',S.get('journals',[]).filter(e=>e.id!==id));
+  renderJournalEntries(); renderHome(week());
+}
+function renderJournalEntries() {
+  const arr=S.get('journals',[]);
+  const el=document.getElementById('jEntries');
+  if(!arr.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">📖</div>Start writing your journey</div>'; return; }
+  el.innerHTML=arr.slice().reverse().map(j=>`
+    <div class="j-entry">
+      <div class="je-date">${j.date} · Week ${j.week}</div>
+      <div class="je-title">${j.title}</div>
+      <div class="je-content">${j.content}</div>
+      <div class="je-badge">${j.typeLabel}</div>
+      <button class="je-del" onclick="delJournal(${j.id})">Delete</button>
+    </div>`).join('');
+}
+
+/* ── CALENDAR ── */
+function initCal() {
+  const now=new Date(); calY=now.getFullYear(); calM=now.getMonth();
+  renderCal(); renderApptList();
+}
+function shiftMonth(d) { calM+=d; if(calM>11){calM=0;calY++;} if(calM<0){calM=11;calY--;} renderCal(); }
+function renderCal() {
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent=months[calM]+' '+calY;
+  const appts=S.get('appointments',[]); const apptSet=new Set(appts.map(a=>a.date));
+  const today=new Date(); const fd=new Date(calY,calM,1).getDay(); const dim=new Date(calY,calM+1,0).getDate(); const dip=new Date(calY,calM,0).getDate();
+  const g=document.getElementById('calGrid');
+  g.innerHTML=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=fd-1;i>=0;i--) g.innerHTML+=`<div class="cal-day other-month">${dip-i}</div>`;
+  for(let d=1;d<=dim;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=today.getFullYear()===calY&&today.getMonth()===calM&&today.getDate()===d;
+    const classes=['cal-day',isToday?'today':'',apptSet.has(ds)?'has-appt':'',selDay===ds?'selected':''].filter(Boolean).join(' ');
+    g.innerHTML+=`<div class="${classes}" onclick="pickDay('${ds}')">${d}</div>`;
+  }
+  const total=Math.ceil((fd+dim)/7)*7;
+  for(let d=1;d<=total-fd-dim;d++) g.innerHTML+=`<div class="cal-day other-month">${d}</div>`;
+}
+function pickDay(ds) { selDay=ds; document.getElementById('aDate').value=ds; renderCal(); const f=document.getElementById('apptForm'); f.classList.add('open'); f.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+function toggleApptForm() { document.getElementById('apptForm').classList.toggle('open'); }
+function saveAppt() {
+  const title=document.getElementById('aTitle').value.trim(); const date=document.getElementById('aDate').value;
+  if(!title||!date){ toast('Add a title and date'); return; }
+  const entry={id:Date.now(),title,date,time:document.getElementById('aTime').value,type:document.getElementById('aType').value,loc:document.getElementById('aLoc').value.trim()};
+  const arr=S.get('appointments',[]); arr.push(entry); S.set('appointments',arr);
+  document.getElementById('aTitle').value=''; document.getElementById('aTime').value=''; document.getElementById('aLoc').value='';
+  document.getElementById('apptForm').classList.remove('open');
+  renderCal(); renderApptList(); updateStats(week()); toast('Appointment saved 📅');
+}
+function delAppt(id) { S.set('appointments',S.get('appointments',[]).filter(a=>a.id!==id)); renderCal(); renderApptList(); updateStats(week()); }
+function renderApptList() {
+  const arr=S.get('appointments',[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const el=document.getElementById('apptList'); const now=new Date(); now.setHours(0,0,0,0);
+  if(!arr.length){ el.innerHTML='<div class="empty-state">No appointments yet</div>'; return; }
+  const cols={ob:'dot-ob',us:'dot-us',lab:'dot-lab',other:'dot-other'};
+  el.innerHTML=arr.map(a=>{
+    const d=new Date(a.date+'T00:00:00'); const past=d<now;
+    return `<div class="appt-item" style="${past?'opacity:.45':''}">
+      <div class="appt-dot ${cols[a.type]}"></div>
+      <div class="appt-info"><div class="appt-t">${a.title}</div>
+        <div class="appt-m">${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${a.time?' · '+a.time:''}${a.loc?' · '+a.loc:''}</div></div>
+      <button class="appt-del" onclick="delAppt(${a.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+function openGCal() {
+  const title=document.getElementById('aTitle').value.trim()||'Prenatal Appointment';
+  const date=document.getElementById('aDate').value; const time=document.getElementById('aTime').value; const loc=document.getElementById('aLoc').value.trim();
+  pendingAppt={title,date,time,loc};
+  const fd=date?new Date(date+'T00:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'Date not set';
+  document.getElementById('gcalBox').innerHTML=`<strong>🌸 ${title}</strong><br>📅 ${fd}${time?' at '+time:''}<br>${loc?'📍 '+loc:''}`;
+  document.getElementById('gcalOverlay').classList.add('open');
+}
+function closeGCal() { document.getElementById('gcalOverlay').classList.remove('open'); }
+function copyTitle() {
+  if(!pendingAppt) return;
+  const txt=`🌸 ${pendingAppt.title} — Baby Journey`;
+  navigator.clipboard?.writeText(txt).then(()=>toast('Copied!')).catch(()=>{const e=document.createElement('textarea');e.value=txt;document.body.appendChild(e);e.select();document.execCommand('copy');document.body.removeChild(e);toast('Copied!');});
+}
+
+/* ── GROWTH ── */
+function buildWeekPills(cur) {
+  const wrap=document.getElementById('weekPills'); wrap.innerHTML='';
+  for(let w=4;w<=40;w++){
+    const btn=document.createElement('button');
+    btn.className='w-pill'+(w===cur?' active':w>cur?' future':'');
+    btn.textContent=`Wk ${w}`;
+    btn.onclick=()=>{ document.querySelectorAll('.w-pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderGrowth(w); };
+    wrap.appendChild(btn);
+  }
+  setTimeout(()=>{ const a=wrap.querySelector('.active'); if(a) a.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); },150);
+}
+function renderGrowth(w) {
+  const d=BABY[w]||BABY[40]; const t=tri(w);
+  document.getElementById('gEmoji').textContent=d.emoji;
+  document.getElementById('gFood').textContent='Size of a '+d.food;
+  document.getElementById('gSub').textContent=`Week ${w} · Crown-to-heel`;
+  document.getElementById('gStats').innerHTML=`
+    <div class="gs"><div class="gs-lbl">Length</div><div class="gs-val">${d.len}</div></div>
+    <div class="gs"><div class="gs-lbl">Weight</div><div class="gs-val">${d.wt}</div></div>
+    <div class="gs"><div class="gs-lbl">Trimester</div><div class="gs-val">${['','1st','2nd','3rd'][t]}</div></div>`;
+  const mils=[]; Object.keys(MILESTONES).forEach(mw=>{ if(+mw<=w) MILESTONES[mw].forEach(m=>mils.push({wk:mw,txt:m})); });
+  const el=document.getElementById('gMilestones');
+  if(!mils.length){ el.innerHTML='<div class="empty-state">Keep growing!</div>'; return; }
+  el.innerHTML=mils.slice(-10).reverse().map(m=>`<div class="milestone-item"><div class="m-check">✓</div><div class="m-text"><span style="font-size:.7rem;color:var(--text-muted)">Wk ${m.wk} · </span>${m.txt}</div></div>`).join('');
+}
+
+/* ── NAV ── */
+function goTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ── AUTO-LOGIN from session ── */
+const sess = S.get('sess','');
+if(sess && typeof sess==='string' && sess.length>0) {
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
+}
+</script>
+</body>
+</html>
